@@ -136,38 +136,42 @@ function notify(text) {
 function fullScreenEffect(x, y) {
   const originX = Math.max(0, Math.min(window.innerWidth, x));
   const originY = Math.max(0, Math.min(window.innerHeight, y));
+  const maxScale = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) / 15);
   const flash = document.createElement('div');
   flash.className = 'fx-flash';
-  flash.style.setProperty('--origin-x', originX + 'px');
-  flash.style.setProperty('--origin-y', originY + 'px');
-  const wave = document.createElement('div');
-  wave.className = 'fx-wave';
-  wave.style.setProperty('--origin-x', originX + 'px');
-  wave.style.setProperty('--origin-y', originY + 'px');
-  wave.style.setProperty('--wave-scale', Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) / 15));
-  els.fxLayer.append(flash, wave);
-  setTimeout(() => { flash.remove(); wave.remove(); }, 1000);
+  flash.style.setProperty('--origin-x', `${originX}px`);
+  flash.style.setProperty('--origin-y', `${originY}px`);
+  els.fxLayer.appendChild(flash);
 
-  const count = 42;
-  const maxDistance = Math.hypot(window.innerWidth, window.innerHeight) * 1.1;
+  const waves = [];
+  for (let i = 0; i < 3; i++) {
+    const wave = document.createElement('div');
+    wave.className = 'fx-wave';
+    wave.style.setProperty('--origin-x', `${originX}px`);
+    wave.style.setProperty('--origin-y', `${originY}px`);
+    wave.style.setProperty('--wave-scale', String(maxScale));
+    wave.style.animationDelay = `${i * 130}ms`;
+    waves.push(wave);
+  }
+  els.fxLayer.append(...waves);
+  setTimeout(() => { flash.remove(); waves.forEach(wave => wave.remove()); }, 1500);
+
+  const count = 56;
+  const maxDistance = Math.hypot(window.innerWidth, window.innerHeight) * 1.08;
   for (let i = 0; i < count; i++) {
     const star = document.createElement('div');
-    star.className = 'star';
-    const size = Math.random() * 5 + 2;
     const angle = (i / count) * Math.PI * 2 + Math.random() * 0.18;
-    const distance = maxDistance * (0.18 + Math.random() * 0.82);
-    star.style.width = size + 'px';
-    star.style.height = size + 'px';
-    star.style.left = originX + 'px';
-    star.style.top = originY + 'px';
-    star.style.transition = `transform ${520 + Math.random() * 430}ms cubic-bezier(.15,.72,.25,1), opacity 850ms ease-out`;
+    const distance = maxDistance * (0.25 + Math.random() * 0.75);
+    star.className = 'star';
+    star.style.width = `${3 + Math.random() * 5}px`;
+    star.style.height = star.style.width;
+    star.style.left = `${originX}px`;
+    star.style.top = `${originY}px`;
+    star.style.setProperty('--star-x', `${Math.cos(angle) * distance}px`);
+    star.style.setProperty('--star-y', `${Math.sin(angle) * distance}px`);
+    star.style.animationDuration = `${850 + Math.random() * 450}ms`;
     els.fxLayer.appendChild(star);
-    requestAnimationFrame(() => {
-      star.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
-      star.style.opacity = '1';
-      requestAnimationFrame(() => { star.style.opacity = '0'; });
-    });
-    setTimeout(() => star.remove(), 1050);
+    setTimeout(() => star.remove(), 1400);
   }
 }
 
@@ -247,6 +251,8 @@ function setupToggle(input, label, onChange) {
 }
 
 async function init() {
+  // Keep the animation overlay at the document root so Safari cannot clip it inside a tab.
+  if (els.fxLayer.parentElement !== document.body) document.body.appendChild(els.fxLayer);
   deviceId = await DEVICE.get();
   els.deviceIdShort.textContent = deviceId.slice(0, 12) + '…';
 

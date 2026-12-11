@@ -178,15 +178,15 @@ html, body {
 @keyframes toastProgress { to { transform: scaleX(0); } }
 
 /* blue activation wave across the full viewport */
-.fx-layer { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
-.fx-flash { position: fixed; inset: 0; opacity: 0; background: radial-gradient(circle at var(--origin-x) var(--origin-y), rgba(0,212,255,.2), rgba(0,110,255,.08) 34%, transparent 72%); animation: screenFlash .9s ease-out forwards; }
-.fx-wave { position: fixed; left: var(--origin-x); top: var(--origin-y); width: 30px; height: 30px; margin: -15px; border: 2px solid rgba(0,220,255,.9); border-radius: 50%; box-shadow: 0 0 28px rgba(0,212,255,.6), inset 0 0 18px rgba(0,212,255,.2); animation: waveAcross .95s cubic-bezier(.12,.62,.25,1) forwards; }
-.star { position: fixed; border-radius: 50%; opacity: 0; background: #8af3ff; box-shadow: 0 0 12px #00d4ff, 0 0 26px rgba(0,212,255,.7); }
-@keyframes screenFlash { 10% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes waveAcross { from { transform: scale(.4); opacity: .95; } to { transform: scale(var(--wave-scale, 58)); opacity: 0; } }
+.fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 1000; pointer-events: none; overflow: hidden; isolation: isolate; }
+.fx-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--origin-x) var(--origin-y), rgba(0,220,255,.42), rgba(0,110,255,.2) 38%, rgba(0,70,180,.06) 72%, transparent 100%); animation: screenFlash 1s ease-out both; }
+.fx-wave { position: absolute; left: var(--origin-x); top: var(--origin-y); width: 30px; height: 30px; margin: -15px; border: 2px solid rgba(75,235,255,.98); border-radius: 50%; box-shadow: 0 0 30px rgba(0,212,255,.85), inset 0 0 18px rgba(0,212,255,.3); animation: waveAcross 1.15s cubic-bezier(.12,.62,.25,1) both; }
+.star { position: absolute; border-radius: 50%; opacity: 0; background: #c9fbff; box-shadow: 0 0 12px #00d4ff, 0 0 28px rgba(0,212,255,.8); animation: starBurst 1s cubic-bezier(.18,.7,.25,1) both; }
+@keyframes screenFlash { 8% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes waveAcross { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(var(--wave-scale, 58)); opacity: 0; } }
+@keyframes starBurst { 0% { transform: translate(0,0) scale(.35); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--star-x),var(--star-y)) scale(0); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .system-toast, .knob { transition-duration: .01ms; }
-  .fx-flash, .fx-wave, .star { animation-duration: .01ms; }
 }
 
 /* store logo and power slider modeled after the supplied reference */
