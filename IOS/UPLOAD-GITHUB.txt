@@ -1,0 +1,11 @@
+Para enviar esta pasta ao repositorio GitHub no PowerShell:
+
+git clone https://github.com/ghostspectrohiden/nunestrick.git
+Remove-Item .\nunestrick\IOS -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item .\IOS -Destination .\nunestrick -Recurse -Force
+Set-Location .\nunestrick
+git add IOS
+git commit -m "Add iOS Safari site"
+git push origin HEAD
+
+O Git precisa estar instalado e autenticado no GitHub. Execute os comandos a partir da pasta pai que contem IOS.
