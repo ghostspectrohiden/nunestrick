@@ -203,6 +203,49 @@ html, body {
 .premium-button { padding: 9px 14px; border: 1px solid var(--premium-gold); border-radius: 10px; background: rgba(231,189,88,.08); color: #f4d47f; font-weight: 800; }
 .premium-toggle input:checked + .slider { background: linear-gradient(90deg, #a9771b, #f0cf71) !important; }
 .premium-note { color: #a99b79; font-size: 11px; line-height: 1.45; }
+.premium-section .sensi-value {
+  border-color: rgba(231,189,88,.35);
+  background: rgba(177,125,26,.16);
+  color: #f2d47e;
+}
+.premium-section .sensi-fill {
+  background: linear-gradient(90deg, #9a6815, #f3d47a);
+  box-shadow: 0 0 12px rgba(231,189,88,.4);
+}
+.premium-section .sensi-marker {
+  border-color: #fff3ca;
+  background: #d5a63f;
+  box-shadow: 0 0 0 2px rgba(231,189,88,.25), 0 0 12px rgba(231,189,88,.45);
+}
+.premium-section .famous-profile {
+  border-color: rgba(231,189,88,.14);
+  color: #b8aa87;
+}
+.premium-section .famous-profile.active {
+  border-color: rgba(231,189,88,.55);
+  background: rgba(177,125,26,.16);
+  color: #f2d47e;
+  box-shadow: 0 0 18px rgba(231,189,88,.12);
+}
+.premium-section .profile-avatar { border-color: rgba(231,189,88,.35); }
+.premium-section .famous-profile.active .profile-avatar {
+  border-color: #e7bd58;
+  box-shadow: 0 0 0 4px rgba(231,189,88,.13), 0 0 18px rgba(231,189,88,.32);
+}
+.premium-section .famous-preset-card {
+  border-color: rgba(231,189,88,.3);
+  background: rgba(20,16,9,.55);
+}
+.premium-section .preset-heading { color: #fff0c1; }
+.premium-section .fixed-tag {
+  border-color: rgba(231,189,88,.35);
+  color: #f2d47e;
+}
+.premium-section .fixed-dot {
+  background: #e7bd58;
+  box-shadow: 0 0 8px #e7bd58;
+}
+.premium-section .preset-footnote { color: #a99b79; }
 
 /* store logo and power slider modeled after the supplied reference */
 #tab-master.active { align-items: center; justify-content: space-between; padding: 16px 0 2vh; }

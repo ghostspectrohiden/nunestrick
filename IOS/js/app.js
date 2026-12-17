@@ -356,9 +356,9 @@ async function init() {
   setupToggle(els.tCache, null, (on) => notify(on ? 'limpeza de cache solicitada' : 'limpeza de cache desativada'));
   setupToggle(els.tFps, null, (on) => notify(on ? 'otimização de FPS ativada' : 'otimização de FPS desativada'));
   setupToggle(els.tPerformance, null, (on) => notify(on ? 'otimização de desempenho ativada' : 'otimização de desempenho desativada'));
-  setupToggle(els.tHud, null, (on) => notify(on ? 'HUD: ajuste visual ativado' : 'HUD: ajuste visual desativado'));
-  setupToggle(els.tNoRecoil, null, (on) => notify(on ? 'No recoil: controle visual ativado' : 'No recoil desativado'));
-  setupToggle(els.tFullCapa, null, (on) => notify(on ? 'Full capa: controle visual ativado' : 'Full capa desativado'));
+  setupToggle(els.tHud, null, (on) => notify(on ? 'ativo' : 'desativado'));
+  setupToggle(els.tNoRecoil, null, (on) => notify(on ? 'ativo' : 'desativado'));
+  setupToggle(els.tFullCapa, null, (on) => notify(on ? 'ativo' : 'desativado'));
 
   els.btnGenerateDpi.addEventListener('click', () => {
     const dpi = 320 + Math.floor(Math.random() * 641);
