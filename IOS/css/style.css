@@ -177,17 +177,32 @@ html, body {
 .system-toast.visible .toast-progress { animation: toastProgress 2.6s linear forwards; }
 @keyframes toastProgress { to { transform: scaleX(0); } }
 
-/* blue activation wave across the full viewport */
-.fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 1000; pointer-events: none; overflow: hidden; isolation: isolate; }
-.fx-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--origin-x) var(--origin-y), rgba(0,220,255,.42), rgba(0,110,255,.2) 38%, rgba(0,70,180,.06) 72%, transparent 100%); animation: screenFlash 1s ease-out both; }
-.fx-wave { position: absolute; left: var(--origin-x); top: var(--origin-y); width: 30px; height: 30px; margin: -15px; border: 2px solid rgba(75,235,255,.98); border-radius: 50%; box-shadow: 0 0 30px rgba(0,212,255,.85), inset 0 0 18px rgba(0,212,255,.3); animation: waveAcross 1.15s cubic-bezier(.12,.62,.25,1) both; }
-.star { position: absolute; border-radius: 50%; opacity: 0; background: #c9fbff; box-shadow: 0 0 12px #00d4ff, 0 0 28px rgba(0,212,255,.8); animation: starBurst 1s cubic-bezier(.18,.7,.25,1) both; }
-@keyframes screenFlash { 8% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes waveAcross { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(var(--wave-scale, 58)); opacity: 0; } }
-@keyframes starBurst { 0% { transform: translate(0,0) scale(.35); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--star-x),var(--star-y)) scale(0); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .system-toast, .knob { transition-duration: .01ms; }
+/* compact activation pulse and premium theme */
+.hidden { display: none !important; }
+.tap-pulse { animation: tapPulse .42s ease-out; }
+@keyframes tapPulse {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.2); box-shadow: 0 0 12px rgba(0,212,255,.3); }
+  100% { filter: brightness(1); }
 }
+.premium-tab.active { color: #ffd978; border-color: #d6a63d; }
+.premium-panel { --premium-gold: #e7bd58; }
+.premium-lock-card, .premium-section {
+  border: 1px solid rgba(231,189,88,.38);
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(37,29,15,.98), rgba(12,14,20,.98));
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 12px 32px rgba(0,0,0,.22);
+}
+.premium-lock-card { margin: 22px 16px; padding: 28px 20px; text-align: center; }
+.premium-lock-mark, .premium-kicker { color: var(--premium-gold); }
+.premium-lock-mark { display: block; font-size: 38px; text-shadow: 0 0 20px rgba(231,189,88,.4); }
+.premium-purchase { color: #f1d78c; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.premium-section { margin: 16px; padding: 18px; }
+.premium-value { color: #ffe29a; font-weight: 800; }
+.premium-button, .premium-toggle input:checked + .slider { border-color: var(--premium-gold); }
+.premium-button { padding: 9px 14px; border: 1px solid var(--premium-gold); border-radius: 10px; background: rgba(231,189,88,.08); color: #f4d47f; font-weight: 800; }
+.premium-toggle input:checked + .slider { background: linear-gradient(90deg, #a9771b, #f0cf71) !important; }
+.premium-note { color: #a99b79; font-size: 11px; line-height: 1.45; }
 
 /* store logo and power slider modeled after the supplied reference */
 #tab-master.active { align-items: center; justify-content: space-between; padding: 16px 0 2vh; }
@@ -242,7 +257,7 @@ html, body {
 /* three compact navigation tabs */
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tab { min-width: 0; padding: 12px 3px; font-size: clamp(9px, 2.8vw, 12px); line-height: 1.15; white-space: nowrap; }
-#tab-funcoes.active, #tab-famosos.active { display: block; overflow-y: auto; }
+#tab-funcoes.active, #tab-premium.active { display: block; overflow-y: auto; }
 
 /* shared sensitivity generator and fixed profiles */
 .generator-card, .famous-section {

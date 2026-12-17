@@ -17,6 +17,16 @@ const els = {
   tSensi: document.getElementById('tSensi'),
   tRam: document.getElementById('tRam'),
   tLag: document.getElementById('tLag'),
+  tCache: document.getElementById('tCache'),
+  tFps: document.getElementById('tFps'),
+  tPerformance: document.getElementById('tPerformance'),
+  tHud: document.getElementById('tHud'),
+  tNoRecoil: document.getElementById('tNoRecoil'),
+  tFullCapa: document.getElementById('tFullCapa'),
+  premiumLock: document.getElementById('premiumLock'),
+  premiumContent: document.getElementById('premiumContent'),
+  btnGenerateDpi: document.getElementById('btnGenerateDpi'),
+  dpiValue: document.getElementById('dpiValue'),
   generatedSensi: document.getElementById('generatedSensi'),
   btnGenerateSensi: document.getElementById('btnGenerateSensi'),
   famousProfiles: document.querySelectorAll('.famous-profile'),
@@ -29,7 +39,6 @@ const els = {
   deviceIdShort: document.getElementById('deviceIdShort'),
   tabs: document.querySelectorAll('.tab'),
   panels: document.querySelectorAll('.tabpanel'),
-  fxLayer: document.getElementById('fxLayer')
 };
 
 let deviceId = '';
@@ -42,31 +51,37 @@ function cleanKey(value) {
   return !key || ['undefined', 'null'].includes(key.toLowerCase()) ? '' : key;
 }
 
-function readSavedKey() {
-  const raw = localStorage.getItem(SAVED_KEY_STORAGE);
+async function readSavedKey() {
+  const raw = await PERSISTENT_STORE.get(SAVED_KEY_STORAGE);
   if (!raw) return '';
   try {
     const parsed = JSON.parse(raw);
     if (typeof parsed === 'string') return cleanKey(parsed);
     if (parsed && typeof parsed.key === 'string') return cleanKey(parsed.key);
-    return '';
+    return cleanKey(raw);
   } catch (e) {
     return cleanKey(raw);
   }
 }
 
-function storeSavedKey(value) {
-  const key = String(value ?? '').trim();
-  if (!key || ['undefined', 'null'].includes(key.toLowerCase())) {
-    localStorage.removeItem(SAVED_KEY_STORAGE);
+async function storeSavedKey(value) {
+  const key = cleanKey(String(value ?? ''));
+  if (!key) {
+    await PERSISTENT_STORE.remove(SAVED_KEY_STORAGE);
     return false;
   }
-  localStorage.setItem(SAVED_KEY_STORAGE, key);
-  return true;
+  return PERSISTENT_STORE.set(SAVED_KEY_STORAGE, key);
 }
 
-function removeSavedKey() {
-  localStorage.removeItem(SAVED_KEY_STORAGE);
+async function removeSavedKey() {
+  await PERSISTENT_STORE.remove(SAVED_KEY_STORAGE);
+}
+
+function setPremiumAccess(key) {
+  const premium = /^premium/i.test(key.trim());
+  els.premiumLock.classList.toggle('hidden', premium);
+  els.premiumContent.classList.toggle('hidden', !premium);
+  return premium;
 }
 let toastTimer = 0;
 let dragStartX = 0;
@@ -133,46 +148,12 @@ function notify(text) {
   }, 2600);
 }
 
-function fullScreenEffect(x, y) {
-  const originX = Math.max(0, Math.min(window.innerWidth, x));
-  const originY = Math.max(0, Math.min(window.innerHeight, y));
-  const maxScale = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) / 15);
-  const flash = document.createElement('div');
-  flash.className = 'fx-flash';
-  flash.style.setProperty('--origin-x', `${originX}px`);
-  flash.style.setProperty('--origin-y', `${originY}px`);
-  els.fxLayer.appendChild(flash);
-
-  const waves = [];
-  for (let i = 0; i < 3; i++) {
-    const wave = document.createElement('div');
-    wave.className = 'fx-wave';
-    wave.style.setProperty('--origin-x', `${originX}px`);
-    wave.style.setProperty('--origin-y', `${originY}px`);
-    wave.style.setProperty('--wave-scale', String(maxScale));
-    wave.style.animationDelay = `${i * 130}ms`;
-    waves.push(wave);
-  }
-  els.fxLayer.append(...waves);
-  setTimeout(() => { flash.remove(); waves.forEach(wave => wave.remove()); }, 1500);
-
-  const count = 56;
-  const maxDistance = Math.hypot(window.innerWidth, window.innerHeight) * 1.08;
-  for (let i = 0; i < count; i++) {
-    const star = document.createElement('div');
-    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.18;
-    const distance = maxDistance * (0.25 + Math.random() * 0.75);
-    star.className = 'star';
-    star.style.width = `${3 + Math.random() * 5}px`;
-    star.style.height = star.style.width;
-    star.style.left = `${originX}px`;
-    star.style.top = `${originY}px`;
-    star.style.setProperty('--star-x', `${Math.cos(angle) * distance}px`);
-    star.style.setProperty('--star-y', `${Math.sin(angle) * distance}px`);
-    star.style.animationDuration = `${850 + Math.random() * 450}ms`;
-    els.fxLayer.appendChild(star);
-    setTimeout(() => star.remove(), 1400);
-  }
+function pulseControl(element) {
+  if (!element) return;
+  element.classList.remove('tap-pulse');
+  void element.offsetWidth;
+  element.classList.add('tap-pulse');
+  window.setTimeout(() => element.classList.remove('tap-pulse'), 460);
 }
 
 function toggleSwitch(el, on) {
@@ -196,7 +177,7 @@ function setMaster(on) {
   knob.style.removeProperty('transform');
   toggleSwitch(els.masterSwitch, on);
   notify(on ? 'controle mestre ativado' : 'controle mestre desativado');
-  if (on) fullScreenEffect(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  pulseControl(els.masterSwitch);
 }
 
 function beginMasterDrag(event) {
@@ -243,16 +224,11 @@ function setupToggle(input, label, onChange) {
     const on = input.checked;
     toggle.querySelector('.slider').style.background = on ? '#00d4ff' : '#1c3a5c';
     onChange(on);
-    if (on) {
-      const rect = toggle.getBoundingClientRect();
-      fullScreenEffect(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    }
+    pulseControl(toggle);
   });
 }
 
 async function init() {
-  // Keep the animation overlay at the document root so Safari cannot clip it inside a tab.
-  if (els.fxLayer.parentElement !== document.body) document.body.appendChild(els.fxLayer);
   deviceId = await DEVICE.get();
   els.deviceIdShort.textContent = deviceId.slice(0, 12) + '…';
 
@@ -274,8 +250,7 @@ async function init() {
     localStorage.setItem('nunestrick_generated_sensi', JSON.stringify(generatedConfig));
     renderSensi(els.generatedSensi, generatedConfig);
     notify('nova sensi gerada e salva');
-    const rect = els.btnGenerateSensi.getBoundingClientRect();
-    fullScreenEffect(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    pulseControl(els.btnGenerateSensi);
   });
 
   const savedFamousProfile = localStorage.getItem('nunestrick_famous_profile') || 'kawa';
@@ -295,24 +270,24 @@ async function init() {
   showFamousPreset(savedFamousProfile);
 
   /* Load the key from this app's local storage; migrate older JSON records. */
-  const savedKey = readSavedKey();
+  const savedKey = await readSavedKey();
   if (savedKey) {
     els.keyInput.value = savedKey;
     els.rememberKey.checked = true;
-    storeSavedKey(savedKey);
+    await storeSavedKey(savedKey);
   } else {
     removeSavedKey();
   }
 
-  els.rememberKey.addEventListener('change', () => {
+  els.rememberKey.addEventListener('change', async () => {
     if (els.rememberKey.checked) {
-      if (els.keyInput.value.trim()) storeSavedKey(els.keyInput.value);
+      if (els.keyInput.value.trim()) await storeSavedKey(els.keyInput.value);
     } else {
-      removeSavedKey();
+      await removeSavedKey();
     }
   });
-  els.keyInput.addEventListener('input', () => {
-    if (els.rememberKey.checked && els.keyInput.value.trim()) storeSavedKey(els.keyInput.value);
+  els.keyInput.addEventListener('input', async () => {
+    if (els.rememberKey.checked && els.keyInput.value.trim()) await storeSavedKey(els.keyInput.value);
   });
 
   els.pasteKey.addEventListener('click', async () => {
@@ -325,7 +300,7 @@ async function init() {
       }
       els.keyInput.value = copiedKey;
       els.rememberKey.checked = true;
-      storeSavedKey(copiedKey);
+      await storeSavedKey(copiedKey);
       els.loginMsg.textContent = 'key colada e salva neste celular';
     } catch (e) {
       els.loginMsg.textContent = 'não foi possível ler a área de transferência. Segure no campo e toque em Colar.';
@@ -336,23 +311,29 @@ async function init() {
   els.btnLogin.addEventListener('click', async () => {
     const key = els.keyInput.value.trim();
     if (!key || ['undefined', 'null'].includes(key.toLowerCase())) { els.loginMsg.textContent = 'cole ou informe uma key válida'; return; }
-    if (els.rememberKey.checked) storeSavedKey(key);
-    else removeSavedKey();
+    if (els.rememberKey.checked) await storeSavedKey(key);
+    else await removeSavedKey();
     els.btnLogin.disabled = true;
     els.loginMsg.textContent = 'validando…';
     try {
       const json = await KEYAUTH.login(key, deviceId);
       if (json && json.success) {
+        setPremiumAccess(key);
         els.login.classList.remove('active');
         els.login.classList.add('hidden');
         els.panel.classList.remove('hidden');
         els.panel.classList.add('active');
         notify('sessão aberta neste celular');
       } else {
-        els.loginMsg.textContent = (json && json.message) || 'key inválida';
+        const serverMessage = String(json?.message || 'key inválida');
+        els.loginMsg.textContent = /hwid/i.test(serverMessage)
+          ? 'Esta key está vinculada a outro HWID. Solicite o reset no Discord da Nunes Sensi.'
+          : serverMessage;
       }
     } catch (e) {
-      els.loginMsg.textContent = 'erro de conexão com o keyauth';
+      els.loginMsg.textContent = /rede|fetch|abort|network/i.test(String(e?.message))
+        ? 'Sem conexão com o KeyAuth. Verifique se o DNS está bloqueando prod.keyauth.com ou keyauth.win.'
+        : 'erro ao validar a key no KeyAuth';
     } finally {
       els.btnLogin.disabled = false;
     }
@@ -371,15 +352,25 @@ async function init() {
 
   setupToggle(els.tSensi, null, (on) => notify(on ? 'sensi leve: ativa' : 'sensi leve: desativa'));
   setupToggle(els.tRam, null, (on) => notify(on ? 'ram: limpeza ativa' : 'ram: desativado'));
-  setupToggle(els.tLag, null, (on) => {
-    notify(on ? 'input lag: reduzido' : 'input lag: normal');
+  setupToggle(els.tLag, null, (on) => notify(on ? 'input lag: ativado' : 'input lag: desativado'));
+  setupToggle(els.tCache, null, (on) => notify(on ? 'limpeza de cache solicitada' : 'limpeza de cache desativada'));
+  setupToggle(els.tFps, null, (on) => notify(on ? 'otimização de FPS ativada' : 'otimização de FPS desativada'));
+  setupToggle(els.tPerformance, null, (on) => notify(on ? 'otimização de desempenho ativada' : 'otimização de desempenho desativada'));
+  setupToggle(els.tHud, null, (on) => notify(on ? 'HUD: ajuste visual ativado' : 'HUD: ajuste visual desativado'));
+  setupToggle(els.tNoRecoil, null, (on) => notify(on ? 'No recoil: controle visual ativado' : 'No recoil desativado'));
+  setupToggle(els.tFullCapa, null, (on) => notify(on ? 'Full capa: controle visual ativado' : 'Full capa desativado'));
+
+  els.btnGenerateDpi.addEventListener('click', () => {
+    const dpi = 320 + Math.floor(Math.random() * 641);
+    els.dpiValue.textContent = String(dpi);
+    notify(`DPI sugerido: ${dpi}`);
+    pulseControl(els.btnGenerateDpi);
   });
 
   els.btnApplyHz.addEventListener('click', () => {
     const hz = els.hzSelect.value;
     notify(`hz booster aplicado: ${hz} hz`);
-    const rect = els.btnApplyHz.getBoundingClientRect();
-    fullScreenEffect(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    pulseControl(els.btnApplyHz);
   });
 
   /* tabs */

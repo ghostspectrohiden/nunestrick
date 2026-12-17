@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nunes Trick">
-<link rel="apple-touch-icon" href="/logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/logoapp-180.png">
 <link rel="manifest" href="/manifest.json">
 <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -44,7 +44,7 @@
       <nav class="tabs">
         <button class="tab active" data-tab="master">NUNES TRICK</button>
         <button class="tab" data-tab="funcoes">SENSI PRO</button>
-        <button class="tab" data-tab="famosos">SENSI FAMOSOS</button>
+        <button class="tab premium-tab" data-tab="premium">PREMIUM</button>
       </nav>
 
       <div class="tabpanel active" id="tab-master">
@@ -92,50 +92,100 @@
               <span class="name">tirar input lag</span>
               <label class="toggle"><input type="checkbox" id="tLag"><span class="slider"></span></label>
             </div>
-            <div class="item hz">
-              <span class="name">hz booster</span>
-              <select id="hzSelect">
-                <option value="90">90 hz</option>
-                <option value="120">120 hz</option>
-                <option value="240">240 hz</option>
-              </select>
-              <button class="btn-apply" id="btnApplyHz">aplicar</button>
+            <div class="item">
+              <span class="name">limpeza de cache</span>
+              <label class="toggle"><input type="checkbox" id="tCache"><span class="slider"></span></label>
+            </div>
+            <div class="item">
+              <span class="name">otimização de FPS</span>
+              <label class="toggle"><input type="checkbox" id="tFps"><span class="slider"></span></label>
+            </div>
+            <div class="item">
+              <span class="name">otimização de desempenho</span>
+              <label class="toggle"><input type="checkbox" id="tPerformance"><span class="slider"></span></label>
             </div>
           </div>
         </section>
       </div>
 
-      <div class="tabpanel" id="tab-famosos">
-        <section class="famous-section">
-          <div class="feature-kicker">PRESETS COM VALORES FIXOS</div>
-          <h2 class="feature-title">SENSI DE FAMOSOS</h2>
-          <p class="feature-description">Escolha um perfil para ver a configuração salva.</p>
-          <div class="famous-profiles" id="famousProfiles">
-            <button class="famous-profile" type="button" data-famous="wl" aria-pressed="false">
-              <span class="profile-avatar"><img src="/imagens/wl.jpg" alt=""></span>
-              <span class="profile-name">WL</span>
-            </button>
-            <button class="famous-profile" type="button" data-famous="surf7" aria-pressed="false">
-              <span class="profile-avatar"><img src="/imagens/surf7.jpg" alt=""></span>
-              <span class="profile-name">SURF 7</span>
-            </button>
-            <button class="famous-profile active" type="button" data-famous="kawa" aria-pressed="true">
-              <span class="profile-avatar"><img src="/imagens/kawa.png" alt=""></span>
-              <span class="profile-name">KAWA</span>
-            </button>
-          </div>
-          <div class="famous-preset-card">
-            <div class="preset-heading">
-              <span id="selectedFamousName">KAWA</span>
-              <span class="fixed-tag"><span class="fixed-dot"></span> FIXA</span>
-            </div>
-            <div class="sensitivity-list" id="famousValues"></div>
-            <div class="preset-footnote">Valores fixos deste perfil</div>
+      <div class="tabpanel premium-panel" id="tab-premium">
+        <section class="premium-lock" id="premiumLock">
+          <div class="premium-lock-card">
+            <span class="premium-lock-mark" aria-hidden="true">✦</span>
+            <div class="feature-kicker premium-kicker">ÁREA EXCLUSIVA</div>
+            <h2 class="feature-title">PREMIUM BLOQUEADO</h2>
+            <p class="feature-description">Sua key atual não libera esta área.</p>
+            <p class="premium-purchase">Adquira o produto Premium no Discord da Nunes Sensi.</p>
           </div>
         </section>
+
+        <div class="premium-content hidden" id="premiumContent">
+          <section class="premium-section">
+            <div class="feature-kicker premium-kicker">RECURSOS PREMIUM</div>
+            <h2 class="feature-title">CENTRAL PREMIUM</h2>
+            <p class="feature-description">Ferramentas e recomendações exclusivas.</p>
+
+            <div class="premium-list">
+              <div class="item premium-item">
+                <span class="name">Gerador de DPI</span>
+                <span class="premium-value" id="dpiValue">—</span>
+                <button class="premium-button" id="btnGenerateDpi" type="button">gerar</button>
+              </div>
+              <div class="item premium-item hz">
+                <span class="name">HZ booster</span>
+                <select id="hzSelect">
+                  <option value="90">90 hz</option>
+                  <option value="120">120 hz</option>
+                  <option value="240">240 hz</option>
+                </select>
+                <button class="premium-button" id="btnApplyHz" type="button">aplicar</button>
+              </div>
+              <div class="item premium-item">
+                <span class="name">Otimização de HUD</span>
+                <label class="toggle premium-toggle"><input type="checkbox" id="tHud"><span class="slider"></span></label>
+              </div>
+              <div class="item premium-item">
+                <span class="name">No recoil</span>
+                <label class="toggle premium-toggle"><input type="checkbox" id="tNoRecoil"><span class="slider"></span></label>
+              </div>
+              <div class="item premium-item">
+                <span class="name">Full capa</span>
+                <label class="toggle premium-toggle"><input type="checkbox" id="tFullCapa"><span class="slider"></span></label>
+              </div>
+            </div>
+            <p class="premium-note">Os controles desta página são opções visuais; eles não alteram o Free Fire nem as configurações do aparelho.</p>
+          </section>
+
+          <section class="famous-section premium-section">
+            <div class="feature-kicker premium-kicker">PRESETS COM VALORES FIXOS</div>
+            <h2 class="feature-title">SENSI DE FAMOSOS</h2>
+            <p class="feature-description">Escolha um perfil para ver a configuração salva.</p>
+            <div class="famous-profiles" id="famousProfiles">
+              <button class="famous-profile" type="button" data-famous="wl" aria-pressed="false">
+                <span class="profile-avatar"><img src="/imagens/wl.jpg" alt=""></span>
+                <span class="profile-name">WL</span>
+              </button>
+              <button class="famous-profile" type="button" data-famous="surf7" aria-pressed="false">
+                <span class="profile-avatar"><img src="/imagens/surf7.jpg" alt=""></span>
+                <span class="profile-name">SURF 7</span>
+              </button>
+              <button class="famous-profile active" type="button" data-famous="kawa" aria-pressed="true">
+                <span class="profile-avatar"><img src="/imagens/kawa.png" alt=""></span>
+                <span class="profile-name">KAWA</span>
+              </button>
+            </div>
+            <div class="famous-preset-card">
+              <div class="preset-heading">
+                <span id="selectedFamousName">KAWA</span>
+                <span class="fixed-tag"><span class="fixed-dot"></span> FIXA</span>
+              </div>
+              <div class="sensitivity-list" id="famousValues"></div>
+              <div class="preset-footnote">Valores fixos deste perfil</div>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
     </section>
     <div id="systemToast" class="system-toast" role="status" aria-live="polite" aria-hidden="true">
       <div class="toast-mark">N</div>
